@@ -1,0 +1,96 @@
+/* dashboard-extra.css */
+
+/* Glassmorphism block */
+.glass-block {
+    backdrop-filter: blur(12px) saturate(120%);
+    -webkit-backdrop-filter: blur(12px) saturate(120%);
+    background: rgba(122, 100, 255, 0.13);
+    box-shadow: 0 0 40px rgba(82,66,255,0.25);
+    border-radius: 1.4rem;
+    border: 1.5px solid rgba(122, 100, 255, 0.16);
+    padding: 32px 24px;
+  }
+  
+  /* Advanced card hover */
+  .card-over:hover, .card-over:focus {
+    transform: translateY(-6px) scale(1.03);
+    transition: transform .22s cubic-bezier(.47,1.64,.41,.89);
+    box-shadow: 0 12px 36px rgba(109,40,217,0.17);
+    background: linear-gradient(85deg,#f1f5ff 85%,#f3e8ff 100%);
+  }
+
+  /* Reusable small badge */
+  .badge {
+    background: linear-gradient(135deg,#eef2ff,#faf5ff);
+    border: 1px solid #e9d5ff;
+    color: #6b21a8;
+    padding: 4px 8px;
+    border-radius: 9999px;
+  }
+  
+  /* Fancy table row hover */
+  .table-hover tbody tr:hover, .table-hover tbody tr:focus {
+    background: linear-gradient(90deg,#ede9fe 90%,#c7d2fe 100%);
+    transition: background .13s;
+  }
+  
+  /* Responsive ellipsis for long content */
+  .ellipsis {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  /* Glassy button alternative */
+  .glass-btn {
+    background: rgba(255,255,255,0.18);
+    color: #7c3aed;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 6px #7c3aed37;
+    border-radius: .75rem;
+    border: 1.2px solid #a5b4fc;
+    transition: background .21s;
+  }
+  .glass-btn:hover, .glass-btn:focus {
+    background: rgba(124, 62, 237, 0.08);
+    color: #e11d48;
+    box-shadow: 0 0 18px #e11d4837;
+  }
+  
+  /* Extra pulsing shadow card */
+  .pulse-shadow-card {
+    animation: pulseShadow 1.6s infinite alternate;
+  }
+  @keyframes pulseShadow {
+    0% { box-shadow: 0 0 16px 2px #7c3aed23, 0 0 0px 0px #e11d48; }
+    70% { box-shadow: 0 0 34px 14px #7c3aed46, 0 0 18px 6px #e11d4827; }
+    100% { box-shadow: 0 0 20px 7px #7c3aed39, 0 0 24px 8px #e11d4841; }
+  }
+  
+  /* Flip card border effect */
+  .flip-card {
+    border: 1.4px solid #e0e7ff;
+    transition: border-color .23s;
+  }
+  .flip-card:hover, .flip-card:focus {
+    border-color: #a5b4fc;
+  }
+  
+  /* Footer glass effect */
+  .footer {
+    background: rgba(108, 25, 255, 0.07);
+    backdrop-filter: blur(5px);
+    border-top: 1.5px solid #c7d2fe;
+  }
+  
+  /* Subtle fade-in for all sections */
+  @media (min-width: 700px) {
+    section, .card-over, .flip-card, .glass-block {
+      animation: fadeInBlock .96s ease;
+    }
+  }
+  @keyframes fadeInBlock {
+    0% { opacity: 0; transform: translateY(24px);}
+    100% { opacity: 1; transform: translateY(0);}
+  }
+  

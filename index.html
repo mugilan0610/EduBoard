@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EduBoard Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- Extra dashboard styles -->
+    <link rel="stylesheet" href="ashboard-extra.css" />
+    <!-- Student card effects -->
+    <link rel="stylesheet" href="students.css" />
+    <style>
+      /* Flip Card */
+      .flip-card { perspective:1000px; width:320px; height:210px; margin:auto;}
+      .flip-card-inner {
+        width:100%;height:100%;transition:transform 0.8s;transform-style:preserve-3d;position:relative;
+      }
+      .flip-card:hover .flip-card-inner,.flip-card:focus-within .flip-card-inner{transform:rotateY(180deg);}
+      .flip-card-front,.flip-card-back{
+        position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:1rem;overflow:hidden;
+      }
+      .flip-card-front{background:linear-gradient(120deg,#a21caf 65%,#f43f5e);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+      .flip-card-back{background:#fff;color:#36134b;transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;padding:20px;}
+      
+      /* Completed Glow Effect */
+      .completed-glow {
+        background: linear-gradient(90deg,#22c55e,#4ade80) !important;
+        color:#fff !important;
+        box-shadow:0 0 20px rgba(34,197,94,0.9),0 0 40px rgba(34,197,94,0.5);
+        transform: scale(1.05);
+        position:relative;
+      }
+      .completed-glow::after {
+        content:"✔";
+        position:absolute;
+        top:8px;
+        right:12px;
+        font-size:20px;
+        font-weight:bold;
+        color:#fff;
+        animation:pop 0.4s ease;
+      }
+      @keyframes pop {
+        0% {transform:scale(0);}
+        80% {transform:scale(1.3);}
+        100% {transform:scale(1);}
+      }
+    </style>
+  </head>
+  <body class="bg-gradient-to-br from-fuchsia-100 to-indigo-50 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="w-full flex items-center justify-between bg-white/90 shadow-lg px-5 py-4" role="banner">
+      <div class="flex items-center gap-3">
+        <button id="sidebarToggle" class="md:hidden mr-2 p-2 rounded-md hover:bg-gray-100" aria-label="Toggle navigation">
+          <i class="fa-solid fa-bars text-fuchsia-800"></i>
+        </button>
+        <img id="headerAvatar" src="https://res.cloudinary.com/dgyuccxl1/image/upload/v1681478549/Mugilan/IMG-20230410-WA0001_rwexzn.jpg" alt="Student avatar" class="w-12 h-12 rounded-full border-2 border-fuchsia-500 shadow"/>
+        <span class="text-xl font-bold text-fuchsia-900 inline">EduBoard</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button class="relative p-2 rounded-full hover:bg-gray-100" aria-label="Notifications">
+          <i class="fa-regular fa-bell text-fuchsia-800 text-lg"></i>
+          <span class="absolute -top-0 -right-0 inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-rose-500 rounded-full">3</span>
+        </button>
+        <button id="quickSave" class="glass-btn px-4 py-2 text-sm font-semibold">Quick Save All</button>
+      </div>
+    </header>
+
+    <!-- Main Layout: Sidebar + Content -->
+    <div class="flex-1 w-full flex">
+      <!-- Sidebar navigation -->
+      <nav id="sidebar" class="hidden md:flex md:w-64 w-72 flex-col bg-white/80 backdrop-blur border-r border-indigo-100 p-5 gap-2 sticky top-0 h-[calc(100vh-72px)]" aria-label="Primary">
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-50 card-over" aria-current="page"><i class="fa-solid fa-gauge text-fuchsia-700"></i><span>Dashboard</span></a>
+        <a href="#students" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-50 card-over"><i class="fa-solid fa-users text-fuchsia-700"></i><span>Students</span></a>
+        <a href="#subjects" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-50 card-over"><i class="fa-solid fa-book text-fuchsia-700"></i><span>Subjects</span></a>
+        <a href="#attendance" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-50 card-over"><i class="fa-solid fa-user-check text-fuchsia-700"></i><span>Attendance</span></a>
+        <a href="#profile" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-50 card-over"><i class="fa-solid fa-id-card text-fuchsia-700"></i><span>Profile</span></a>
+        <a href="#settings" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-50 card-over mt-2"><i class="fa-solid fa-gear text-fuchsia-700"></i><span>Settings</span></a>
+        <div class="mt-6 glass-block">
+          <p class="text-sm text-fuchsia-900 font-semibold">Tip</p>
+          <p class="text-xs text-gray-600"></p>
+        </div>
+      </nav>
+
+      <!-- Dashboard Content -->
+      <main class="flex-1 flex flex-col gap-8 items-center p-6" role="main">
+
+      <!-- Flip Card -->
+      <section aria-labelledby="student-card-heading">
+        <h2 id="student-card-heading" class="sr-only">Student Info Flip Card</h2>
+        <div class="flip-card">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <img id="flipAvatar" src="https://res.cloudinary.com/dgyuccxl1/image/upload/v1681478549/Mugilan/IMG-20230410-WA0001_rwexzn.jpg" alt="Mugilan portrait" class="w-20 h-20 rounded-full border-4 border-fuchsia-300"/>
+              <span class="font-bold text-lg">Mugilan</span>
+              <span class="bg-fuchsia-700/90 text-fuchsia-50 px-3 py-1 rounded-xl text-sm">Computer Science</span>
+            </div>
+            <div class="flip-card-back">
+              <div class="grid grid-cols-3 gap-x-2 gap-y-1 text-sm">
+                <div class="text-gray-500 col-span-1">Name</div>
+                <div id="flipName" class="font-medium text-fuchsia-900 col-span-2"></div>
+                <div class="text-gray-500 col-span-1">Roll No</div>
+                <div id="flipRoll" class="font-medium text-fuchsia-900 col-span-2">21CS045</div>
+                <div class="text-gray-500 col-span-1">Email</div>
+                <div id="flipEmail" class="font-medium text-fuchsia-900 col-span-2 ellipsis">mugilan.m@college.edu</div>
+                <div class="text-gray-500 col-span-1">College</div>
+                <div id="flipCollege" class="font-medium text-fuchsia-900 col-span-2"> Institute</div>
+                <div class="text-gray-500 col-span-1">Department</div>
+                <div id="flipDept" class="font-medium text-fuchsia-900 col-span-2">Computer Science</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats Cards -->
+      <section id="attendance" class="grid md:grid-cols-4 sm:grid-cols-2 grid-cols-1 gap-5 w-full max-w-5xl" aria-labelledby="overview-cards-heading">
+        <h2 id="overview-cards-heading" class="sr-only">Overview Cards</h2>
+        <article class="bg-fuchsia-400/90 rounded-lg p-5 text-white shadow-lg flex flex-col items-center cursor-pointer action-item card-over" aria-label="GPA">
+          <div class="font-extrabold text-2xl">3.82</div>
+          <span class="uppercase text-xs">GPA</span>
+        </article>
+        <article class="bg-indigo-400/90 rounded-lg p-5 text-white shadow-lg flex flex-col items-center cursor-pointer action-item card-over" aria-label="Attendance">
+          <div class="font-extrabold text-2xl">96%</div>
+          <span class="uppercase text-xs">Attendance</span>
+        </article>
+        <article class="bg-rose-400/90 rounded-lg p-5 text-white shadow-lg flex flex-col items-center cursor-pointer action-item card-over" aria-label="Assignments Due">
+          <div class="font-extrabold text-2xl">3</div>
+          <span class="uppercase text-xs">Assignments Due</span>
+        </article>
+        <article class="bg-violet-500/90 rounded-lg p-5 text-white shadow-lg flex flex-col items-center cursor-pointer action-item card-over" aria-label="Credits">
+          <div class="font-extrabold text-2xl">17</div>
+          <span class="uppercase text-xs">Credits</span>
+        </article>
+      </section>
+
+      <!-- Students Grid -->
+      <section id="students" class="w-full max-w-6xl" aria-labelledby="students-heading">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="students-heading" class="font-semibold text-lg text-fuchsia-800">Students</h3>
+          <div class="text-xs text-gray-500"></div>
+        </div>
+        <div id="studentGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+      </section>
+
+      <!-- Progress Table -->
+      <section id="subjects" class="w-full max-w-5xl bg-white rounded-xl shadow-lg p-5 table-hover" aria-labelledby="progress-table-heading">
+        <h3 id="progress-table-heading" class="font-semibold text-lg text-fuchsia-800 mb-4">Subject Progress</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left align-middle">
+            <thead class="text-xs uppercase text-gray-500">
+              <tr>
+                <th class="py-3 pr-3">Subject</th>
+                <th class="py-3 pr-3">Faculty</th>
+                <th class="py-3 pr-3">Completion</th>
+                <th class="py-3 pr-3">Grade</th>
+              </tr>
+            </thead>
+            <tbody class="text-sm">
+              <tr class="border-t" data-subject="ds">
+                <td class="py-3 pr-3 font-medium">Data Structures</td>
+                <td class="py-3 pr-3">Dr. Rao</td>
+                <td class="py-3 pr-3">
+                  <div class="w-full bg-gray-200 rounded-full h-2.5" role="progressbar" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar bg-fuchsia-500 h-2.5 rounded-full" style="width:78%"></div>
+                  </div>
+                </td>
+                <td class="py-3 pr-3 grade">A-</td>
+              </tr>
+              <tr class="border-t" data-subject="dm">
+                <td class="py-3 pr-3 font-medium">Discrete Math</td>
+                <td class="py-3 pr-3">Prof. Sen</td>
+                <td class="py-3 pr-3">
+                  <div class="w-full bg-gray-200 rounded-full h-2.5" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar bg-indigo-500 h-2.5 rounded-full" style="width:62%"></div>
+                  </div>
+                </td>
+                <td class="py-3 pr-3 grade">B+</td>
+              </tr>
+              <tr class="border-t" data-subject="os">
+                <td class="py-3 pr-3 font-medium">Operating Systems</td>
+                <td class="py-3 pr-3">Dr. Nair</td>
+                <td class="py-3 pr-3">
+                  <div class="w-full bg-gray-200 rounded-full h-2.5" role="progressbar" aria-valuenow="45" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar bg-rose-500 h-2.5 rounded-full" style="width:45%"></div>
+                  </div>
+                </td>
+                <td class="py-3 pr-3 grade">B</td>
+              </tr>
+              <tr class="border-t" data-subject="dbms">
+                <td class="py-3 pr-3 font-medium">DBMS</td>
+                <td class="py-3 pr-3">Ms. Gupta</td>
+                <td class="py-3 pr-3">
+                  <div class="w-full bg-gray-200 rounded-full h-2.5" role="progressbar" aria-valuenow="88" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar bg-emerald-500 h-2.5 rounded-full" style="width:88%"></div>
+                  </div>
+                </td>
+                <td class="py-3 pr-3 grade">A</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Edit Progress -->
+      <section class="w-full max-w-5xl bg-white rounded-xl shadow-lg p-5" aria-labelledby="edit-progress-heading">
+        <h3 id="edit-progress-heading" class="font-semibold text-lg text-fuchsia-800 mb-4">Edit Subject Progress</h3>
+        <form id="progressForm" class="grid sm:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-sm text-gray-700 mb-1" for="p_ds">Data Structures %</label>
+            <input id="p_ds" type="number" min="0" max="100" class="w-full rounded-lg border border-indigo-200 px-3 py-2" placeholder="0-100" />
+            <label class="block text-sm text-gray-700 mt-2 mb-1" for="g_ds">Grade</label>
+            <input id="g_ds" type="text" class="w-full rounded-lg border border-indigo-200 px-3 py-2" placeholder="A, B+, ..." />
+          </div>
+          <div>
+            <label class="block text-sm text-gray-700 mb-1" for="p_dm">Discrete Math %</label>
+            <input id="p_dm" type="number" min="0" max="100" class="w-full rounded-lg border border-indigo-200 px-3 py-2" placeholder="0-100" />
+            <label class="block text-sm text-gray-700 mt-2 mb-1" for="g_dm">Grade</label>
+            <input id="g_dm" type="text" class="w-full rounded-lg border border-indigo-200 px-3 py-2" placeholder="A, B+, ..." />
+          </div>
+          <div>
+            <label class="block text-sm text-gray-700 mb-1" for="p_os">Operating Systems %</label>
+            <input id="p_os" type="number" min="0" max="100" class="w-full rounded-lg border border-indigo-200 px-3 py-2" placeholder="0-100" />
+            <label class="block text-sm text-gray-700 mt-2 mb-1" for="g_os">Grade</label>
+            <input id="g_os" type="text" class="w-full rounded-lg border border-indigo-200 px-3 py-2" placeholder="A, B+, ..." />
+          </div>
+          <div>
+            <label class="block text-sm text-gray-700 mb-1" for="p_dbms">DBMS %</label>
+            <input id="p_dbms" type="number" min="0" max="100" class="w-full rounded-lg border border-indigo-200 px-3 py-2" placeholder="0-100" />
+            <label class="block text-sm text-gray-700 mt-2 mb-1" for="g_dbms">Grade</label>
+            <input id="g_dbms" type="text" class="w-full rounded-lg border border-indigo-200 px-3 py-2" placeholder="A, B+, ..." />
+          </div>
+          <div class="sm:col-span-2 flex items-center justify-end gap-3">
+            <button id="saveProgress" type="button" class="px-4 py-2 rounded-lg text-white font-semibold bg-gradient-to-r from-indigo-500 to-fuchsia-600">Save Progress</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Deadlines -->
+      <section class="w-full max-w-5xl bg-white rounded-lg shadow-lg p-5" aria-labelledby="deadlines-heading">
+        <h3 id="deadlines-heading" class="font-semibold text-lg text-fuchsia-800 mb-3">Upcoming Deadlines</h3>
+        <ul class="flex flex-col gap-3">
+          <li class="flex items-center gap-5 p-3 border rounded-lg cursor-pointer action-item">
+            <span class="inline-flex flex-col justify-center items-center bg-gradient-to-br from-fuchsia-500 to-violet-400 px-3 py-2 rounded-lg shadow text-white text-lg font-bold">
+              <span>OCT</span><span class="text-xl">06</span>
+            </span>
+            <div>
+              <div class="font-medium">Math Assignment #4</div>
+              <div class="text-xs text-gray-500">Mathematics</div>
+            </div>
+          </li>
+          <li class="flex items-center gap-5 p-3 border rounded-lg cursor-pointer action-item">
+            <span class="inline-flex flex-col justify-center items-center bg-gradient-to-br from-indigo-500 to-fuchsia-400 px-3 py-2 rounded-lg shadow text-white text-lg font-bold">
+              <span>OCT</span><span class="text-xl">10</span>
+            </span>
+            <div>
+              <div class="font-medium">OS Lab Report</div>
+              <div class="text-xs text-gray-500">Operating Systems</div>
+            </div>
+          </li>
+          <li class="flex items-center gap-5 p-3 border rounded-lg cursor-pointer action-item">
+            <span class="inline-flex flex-col justify-center items-center bg-gradient-to-br from-rose-500 to-amber-400 px-3 py-2 rounded-lg shadow text-white text-lg font-bold">
+              <span>OCT</span><span class="text-xl">15</span>
+            </span>
+            <div>
+              <div class="font-medium">DBMS Mini Project</div>
+              <div class="text-xs text-gray-500">Database Systems</div>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Profile Info Card -->
+      <section id="profile" class="w-full max-w-5xl grid lg:grid-cols-3 gap-5">
+        <article class="lg:col-span-2 glass-block">
+          <h3 class="font-semibold text-lg text-fuchsia-800 mb-4">Student Profile</h3>
+          <div class="grid sm:grid-cols-2 gap-4 text-sm">
+            <div class="bg-white/70 rounded-xl p-4 shadow">
+              <p class="text-gray-500">Name</p>
+              <p id="profileName" class="font-medium text-fuchsia-900">Mugilan</p>
+            </div>
+            <div class="bg-white/70 rounded-xl p-4 shadow">
+              <p class="text-gray-500">Roll No</p>
+              <p id="profileRoll" class="font-medium text-fuchsia-900">21CS045</p>
+            </div>
+            <div class="bg-white/70 rounded-xl p-4 shadow">
+              <p class="text-gray-500">Email</p>
+              <p id="profileEmail" class="font-medium text-fuchsia-900 ellipsis">mugilan.m@college.edu</p>
+            </div>
+            <div class="bg-white/70 rounded-xl p-4 shadow">
+              <p class="text-gray-500">College</p>
+              <p id="profileCollege" class="font-medium text-fuchsia-900"> Institute</p>
+            </div>
+            <div class="bg-white/70 rounded-xl p-4 shadow">
+              <p class="text-gray-500">Department</p>
+              <p id="profileDept" class="font-medium text-fuchsia-900">Computer Science</p>
+            </div>
+            <div class="bg-white/70 rounded-xl p-4 shadow">
+              <p class="text-gray-500">Advisor</p>
+              <p class="font-medium text-fuchsia-900">Prof. Mehta</p>
+            </div>
+          </div>
+        </article>
+        <article class="pulse-shadow-card bg-white rounded-2xl p-6 shadow-lg flex flex-col justify-center items-center text-center">
+          <img id="profileThumb" src="https://res.cloudinary.com/dgyuccxl1/image/upload/v1681478549/Mugilan/IMG-20230410-WA0001_rwexzn.jpg" alt="Profile thumbnail" class="w-24 h-24 rounded-full mb-3 border-4 border-fuchsia-300"/>
+          <p id="profileCardName" class="font-semibold text-fuchsia-900">Mugilan</p>
+          <p class="text-xs text-gray-500 mb-3">B.Tech • 1rd Year • CSE</p>
+          <a href="#settings" class="glass-btn px-4 py-2 text-sm font-semibold">Edit Profile</a>
+        </article>
+      </section>
+
+      <!-- Student Details Form -->
+      <section id="settings" class="w-full max-w-5xl bg-white rounded-xl shadow-lg p-6" aria-labelledby="student-form-heading">
+        <h3 id="student-form-heading" class="font-semibold text-lg text-fuchsia-800 mb-4">Student Details</h3>
+        <form id="studentForm" action="#" method="post" class="grid sm:grid-cols-2 gap-5" aria-describedby="student-form-help">
+          <p id="student-form-help" class="sr-only">All fields marked with * are required.</p>
+          <div class="sm:col-span-2 grid grid-cols-[auto,1fr] items-center gap-3 p-3 rounded-xl border border-indigo-100 bg-indigo-50/40">
+            <img id="avatarPreview" src="https://res.cloudinary.com/dgyuccxl1/image/upload/v1681478549/Mugilan/IMG-20230410-WA0001_rwexzn.jpg" alt="Selected profile preview" class="w-14 h-14 rounded-full border-2 border-fuchsia-300" />
+            <div>
+              <label for="avatar" class="block text-sm font-medium text-gray-700 mb-1">Profile Photo</label>
+              <input id="avatar" name="avatar" type="file" accept="image/*" class="block text-sm" />
+              <p class="text-xs text-gray-500 mt-1">PNG/JPG, up to ~2MB.</p>
+            </div>
+          </div>
+          <div>
+            <label for="studentName" class="block text-sm font-medium text-gray-700 mb-1">Full Name *</label>
+            <input id="studentName" name="studentName" type="text" required class="w-full rounded-lg border border-indigo-200 focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-200 px-3 py-2" placeholder="Enter full name" />
+          </div>
+          <div>
+            <label for="rollNo" class="block text-sm font-medium text-gray-700 mb-1">Roll No *</label>
+            <input id="rollNo" name="rollNo" type="text" required class="w-full rounded-lg border border-indigo-200 focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-200 px-3 py-2" placeholder="e.g., 21CS045" />
+          </div>
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+            <input id="email" name="email" type="email" required class="w-full rounded-lg border border-indigo-200 focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-200 px-3 py-2" placeholder="name@college.edu" />
+          </div>
+          <div>
+            <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+            <input id="phone" name="phone" type="tel" pattern="[0-9\-\+\s]*" class="w-full rounded-lg border border-indigo-200 focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-200 px-3 py-2" placeholder="Optional" />
+          </div>
+          <div>
+            <label for="college" class="block text-sm font-medium text-gray-700 mb-1">College *</label>
+            <input id="college" name="college" type="text" required class="w-full rounded-lg border border-indigo-200 focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-200 px-3 py-2" placeholder="College name" />
+          </div>
+          <div>
+            <label for="department" class="block text-sm font-medium text-gray-700 mb-1">Department *</label>
+            <select id="department" name="department" required class="w-full rounded-lg border border-indigo-200 focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-200 px-3 py-2 bg-white">
+              <option value="" disabled selected>Select department</option>
+              <option>Computer Science</option>
+              <option>Electronics</option>
+              <option>Mechanical</option>
+              <option>Civil</option>
+              <option>Electrical</option>
+            </select>
+          </div>
+          <div>
+            <label for="year" class="block text-sm font-medium text-gray-700 mb-1">Year *</label>
+            <select id="year" name="year" required class="w-full rounded-lg border border-indigo-200 focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-200 px-3 py-2 bg-white">
+              <option value="" disabled selected>Select year</option>
+              <option>1st Year</option>
+              <option>2nd Year</option>
+              <option>3rd Year</option>
+              <option>4th Year</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="address" class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+            <textarea id="address" name="address" rows="3" class="w-full rounded-lg border border-indigo-200 focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-200 px-3 py-2" placeholder="Street, City, State"></textarea>
+          </div>
+          <div class="sm:col-span-2 flex items-center justify-end gap-3">
+            <button type="reset" class="px-4 py-2 rounded-lg border border-indigo-200 hover:bg-gray-50">Reset</button>
+            <button type="submit" class="px-5 py-2 rounded-lg text-white font-semibold bg-gradient-to-r from-rose-500 via-fuchsia-600 to-indigo-500 shadow">Save Details</button>
+          </div>
+          <div id="formStatus" class="sm:col-span-2 text-sm"></div>
+        </form>
+      </section>
+
+      </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer w-full py-4 flex justify-center items-center mt-auto bg-fuchsia-600 text-white text-sm font-medium shadow-lg" role="contentinfo">
+      © 2025 EduBoard  for a project
+    </footer>
+
+    <!-- JS for Click Glow & Sidebar Toggle -->
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const actionItems = document.querySelectorAll(".action-item");
+        actionItems.forEach(item => {
+          item.addEventListener("click", () => {
+            item.classList.toggle("completed-glow");
+          });
+        });
+
+        const sidebarToggle = document.getElementById("sidebarToggle");
+        const sidebar = document.getElementById("sidebar");
+        if (sidebarToggle && sidebar) {
+          sidebarToggle.addEventListener("click", () => {
+            sidebar.classList.toggle("hidden");
+            sidebar.classList.toggle("absolute");
+            sidebar.classList.toggle("z-40");
+            sidebar.classList.toggle("h-screen");
+          });
+        }
+
+        // Student form: prevent POST 405, save to localStorage, update UI
+        const form = document.getElementById("studentForm");
+        const statusEl = document.getElementById("formStatus");
+        const quickSave = document.getElementById("quickSave");
+        const profileBindings = {
+          nameEls: [document.getElementById("profileName"), document.getElementById("profileCardName")],
+          rollEl: document.getElementById("profileRoll"),
+          emailEl: document.getElementById("profileEmail"),
+          collegeEl: document.getElementById("profileCollege"),
+          deptEl: document.getElementById("profileDept"),
+        };
+        const flipBindings = {
+          nameEl: document.getElementById("flipName"),
+          rollEl: document.getElementById("flipRoll"),
+          emailEl: document.getElementById("flipEmail"),
+          collegeEl: document.getElementById("flipCollege"),
+          deptEl: document.getElementById("flipDept"),
+        };
+        const avatarEls = [
+          document.getElementById("headerAvatar"),
+          document.getElementById("flipAvatar"),
+          document.getElementById("profileThumb")
+        ];
+
+        function populateFromStorage() {
+          try {
+            const raw = localStorage.getItem("eduboard_student");
+            const rawList = localStorage.getItem("eduboard_students");
+            const data = raw ? JSON.parse(raw) : null;
+            const nameInput = document.getElementById("studentName");
+            const rollInput = document.getElementById("rollNo");
+            const emailInput = document.getElementById("email");
+            const phoneInput = document.getElementById("phone");
+            const collegeInput = document.getElementById("college");
+            const deptInput = document.getElementById("department");
+            const yearInput = document.getElementById("year");
+            const addressInput = document.getElementById("address");
+            if (data) {
+              if (nameInput && data.name) nameInput.value = data.name;
+              if (rollInput && data.roll) rollInput.value = data.roll;
+              if (emailInput && data.email) emailInput.value = data.email;
+              if (phoneInput && data.phone) phoneInput.value = data.phone;
+              if (collegeInput && data.college) collegeInput.value = data.college;
+              if (deptInput && data.department) deptInput.value = data.department;
+              if (yearInput && data.year) yearInput.value = data.year;
+              if (addressInput && data.address) addressInput.value = data.address;
+
+              profileBindings.nameEls.forEach(el => el && data.name && (el.textContent = data.name));
+              if (profileBindings.rollEl && data.roll) profileBindings.rollEl.textContent = data.roll;
+              if (profileBindings.emailEl && data.email) profileBindings.emailEl.textContent = data.email;
+              if (profileBindings.collegeEl && data.college) profileBindings.collegeEl.textContent = data.college;
+              if (profileBindings.deptEl && data.department) profileBindings.deptEl.textContent = data.department;
+              if (flipBindings.nameEl && data.name) flipBindings.nameEl.textContent = data.name;
+              if (flipBindings.rollEl && data.roll) flipBindings.rollEl.textContent = data.roll;
+              if (flipBindings.emailEl && data.email) flipBindings.emailEl.textContent = data.email;
+              if (flipBindings.collegeEl && data.college) flipBindings.collegeEl.textContent = data.college;
+              if (flipBindings.deptEl && data.department) flipBindings.deptEl.textContent = data.department;
+              if (data.avatar) {
+                avatarEls.forEach(img => img && (img.src = data.avatar));
+                const preview = document.getElementById("avatarPreview");
+                if (preview) preview.src = data.avatar;
+              }
+            }
+
+            // Render grid
+            const list = rawList ? JSON.parse(rawList) : [];
+            renderStudents(list);
+          } catch {}
+        }
+
+        function saveToStorage(payload) {
+          localStorage.setItem("eduboard_student", JSON.stringify(payload));
+        }
+
+        if (form) {
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const payload = {
+              name: document.getElementById("studentName").value.trim(),
+              roll: document.getElementById("rollNo").value.trim(),
+              email: document.getElementById("email").value.trim(),
+              phone: document.getElementById("phone").value.trim(),
+              college: document.getElementById("college").value.trim(),
+              department: document.getElementById("department").value,
+              year: document.getElementById("year").value,
+              address: document.getElementById("address").value.trim(),
+              avatar: localStorage.getItem("eduboard_avatar") || ""
+            };
+            saveToStorage(payload);
+            // Also append to list of students
+            const rawList = localStorage.getItem("eduboard_students");
+            const list = rawList ? JSON.parse(rawList) : [];
+            const withId = { id: Date.now(), ...payload };
+            list.push(withId);
+            localStorage.setItem("eduboard_students", JSON.stringify(list));
+            renderStudents(list);
+            // Reflect in UI
+            profileBindings.nameEls.forEach(el => el && (el.textContent = payload.name || "Unnamed"));
+            if (profileBindings.rollEl) profileBindings.rollEl.textContent = payload.roll || "-";
+            if (profileBindings.emailEl) profileBindings.emailEl.textContent = payload.email || "-";
+            if (profileBindings.collegeEl) profileBindings.collegeEl.textContent = payload.college || "-";
+            if (profileBindings.deptEl) profileBindings.deptEl.textContent = payload.department || "-";
+            if (flipBindings.nameEl) flipBindings.nameEl.textContent = payload.name || "Unnamed";
+            if (flipBindings.rollEl) flipBindings.rollEl.textContent = payload.roll || "-";
+            if (flipBindings.emailEl) flipBindings.emailEl.textContent = payload.email || "-";
+            if (flipBindings.collegeEl) flipBindings.collegeEl.textContent = payload.college || "-";
+            if (flipBindings.deptEl) flipBindings.deptEl.textContent = payload.department || "-";
+            if (payload.avatar) avatarEls.forEach(img => img && (img.src = payload.avatar));
+            if (statusEl) {
+              statusEl.textContent = "Details saved locally.";
+              statusEl.className = "sm:col-span-2 text-sm text-emerald-700";
+              setTimeout(() => { statusEl.textContent = ""; statusEl.className = "sm:col-span-2 text-sm"; }, 2500);
+            }
+          });
+        }
+
+        // Avatar upload with preview and persistence
+        const avatarInput = document.getElementById("avatar");
+        const avatarPreview = document.getElementById("avatarPreview");
+        function fileToDataUrl(file) {
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+        }
+        if (avatarInput) {
+          avatarInput.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) { // ~2MB
+              alert('Image too large. Please choose a file under 2MB.');
+              return;
+            }
+            try {
+              const dataUrl = await fileToDataUrl(file);
+              localStorage.setItem('eduboard_avatar', dataUrl);
+              if (avatarPreview) avatarPreview.src = dataUrl;
+              avatarEls.forEach(img => img && (img.src = dataUrl));
+            } catch {}
+          });
+        }
+
+        function renderStudents(list) {
+          const grid = document.getElementById("studentGrid");
+          if (!grid) return;
+          grid.innerHTML = "";
+          if (!Array.isArray(list) || list.length === 0) {
+            grid.innerHTML = '<div class="col-span-full text-center text-sm text-gray-500">No students yet. Add via Settings form.</div>';
+            return;
+          }
+          list.forEach((s) => {
+            const card = document.createElement("article");
+            card.className = "student-card group relative overflow-hidden rounded-2xl shadow-lg bg-white/90 border border-indigo-100";
+            card.innerHTML = `
+              <div class="p-5 flex gap-4">
+                <img src="${s.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(s.name || 'NA')}&backgroundType=gradientLinear&fontFamily=Arial`}" alt="${s.name || 'Student'} avatar" class="w-14 h-14 rounded-full border-2 border-fuchsia-300 object-cover" />
+                <div class="min-w-0">
+                  <h4 class="font-semibold text-fuchsia-900 ellipsis">${s.name || 'Unnamed'}</h4>
+                  <p class="text-xs text-gray-500 ellipsis">${s.email || ''}</p>
+                  <div class="mt-2 flex flex-wrap gap-2 text-[11px]">
+                    <span class="badge">${s.roll || '-'}</span>
+                    <span class="badge">${s.department || '-'}</span>
+                    <span class="badge">${s.year || '-'}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="absolute inset-0 pointer-events-none fancy-glow"></div>
+              <div class="absolute top-2 right-2">
+                <button class="glass-btn px-2 py-1 text-[11px]" data-action="remove" aria-label="Remove">Remove</button>
+              </div>
+            `;
+            card.querySelector('[data-action="remove"]').addEventListener('click', (ev) => {
+              ev.preventDefault();
+              const next = (list || []).filter(x => x.id !== s.id);
+              localStorage.setItem("eduboard_students", JSON.stringify(next));
+              renderStudents(next);
+            });
+            grid.appendChild(card);
+          });
+        }
+
+        // Progress persistence helpers
+        const saveProgressBtn = document.getElementById('saveProgress');
+        function applyProgressFromStorage() {
+          try {
+            const raw = localStorage.getItem('eduboard_progress');
+            if (!raw) return;
+            const prog = JSON.parse(raw);
+            const subjects = ['ds','dm','os','dbms'];
+            subjects.forEach((key) => {
+              const pVal = prog[key]?.percent;
+              const gVal = prog[key]?.grade;
+              if (typeof pVal === 'number') {
+                const bar = document.querySelector(`tr[data-subject="${key}"] .progress-bar`);
+                if (bar) bar.style.width = Math.max(0, Math.min(100, pVal)) + '%';
+              }
+              if (gVal) {
+                const cell = document.querySelector(`tr[data-subject="${key}"] .grade`);
+                if (cell) cell.textContent = gVal;
+              }
+              const pInput = document.getElementById('p_' + key);
+              const gInput = document.getElementById('g_' + key);
+              if (pInput && typeof pVal === 'number') pInput.value = pVal;
+              if (gInput && gVal) gInput.value = gVal;
+            });
+          } catch {}
+        }
+        if (saveProgressBtn) {
+          saveProgressBtn.addEventListener('click', () => {
+            const payload = {
+              ds: { percent: Number(document.getElementById('p_ds').value || 0), grade: document.getElementById('g_ds').value.trim() },
+              dm: { percent: Number(document.getElementById('p_dm').value || 0), grade: document.getElementById('g_dm').value.trim() },
+              os: { percent: Number(document.getElementById('p_os').value || 0), grade: document.getElementById('g_os').value.trim() },
+              dbms: { percent: Number(document.getElementById('p_dbms').value || 0), grade: document.getElementById('g_dbms').value.trim() },
+            };
+            localStorage.setItem('eduboard_progress', JSON.stringify(payload));
+            applyProgressFromStorage();
+            if (statusEl) {
+              statusEl.textContent = 'Progress saved.';
+              statusEl.className = 'sm:col-span-2 text-sm text-emerald-700';
+              setTimeout(() => { statusEl.textContent = ''; statusEl.className = 'sm:col-span-2 text-sm'; }, 2000);
+            }
+          });
+        }
+
+        // Quick Save All
+        if (quickSave) {
+          quickSave.addEventListener('click', () => {
+            if (form) {
+              const evt = new Event('submit');
+              form.dispatchEvent(evt);
+            }
+            if (saveProgressBtn) saveProgressBtn.click();
+          });
+        }
+
+        populateFromStorage();
+        applyProgressFromStorage();
+      });
+    </script>
+  </body>
+</html>
